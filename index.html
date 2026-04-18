@@ -1,0 +1,1558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PBA Card Creator — An Eternity of Basketball</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;500;600;700&family=Rajdhani:wght@400;500;600;700&family=Barlow:wght@300;400;500;600;700&family=Barlow+Condensed:wght@400;500;600;700;800&family=Bebas+Neue&display=swap" rel="stylesheet">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcode-generator/1.4.4/qrcode.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<style>
+  :root {
+    --bg: #080a18;
+    --bg-2: #0f1228;
+    --panel: #141736;
+    --panel-2: #1a1e42;
+    --border: rgba(255,255,255,0.08);
+    --border-strong: rgba(255,255,255,0.15);
+    --text: #e8e8f0;
+    --text-dim: #9292b0;
+    --aeob-blue: #3b5cc6;
+    --aeob-blue-deep: #1a1f5e;
+    --aeob-red: #cc2030;
+    --aeob-red-dark: #991825;
+    --aeob-orange: #e8772b;
+    --aeob-orange-light: #f4a62a;
+  }
+  * { box-sizing: border-box; }
+  html, body { margin: 0; padding: 0; background: var(--bg); color: var(--text); font-family: 'Rajdhani', -apple-system, BlinkMacSystemFont, sans-serif; min-height: 100vh; }
+  body {
+    background:
+      radial-gradient(circle at 15% 10%, rgba(232,119,43,0.08) 0%, transparent 35%),
+      radial-gradient(circle at 85% 90%, rgba(204,32,48,0.06) 0%, transparent 40%),
+      radial-gradient(circle at 50% 50%, rgba(26,31,94,0.25) 0%, transparent 55%),
+      var(--bg);
+  }
+
+  header.app-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 32px;
+    border-bottom: 1px solid var(--border);
+    background: rgba(8,10,24,0.85);
+    backdrop-filter: blur(10px);
+    position: sticky;
+    top: 0;
+    z-index: 50;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .brand-mark {
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    background: linear-gradient(135deg, var(--aeob-orange), var(--aeob-red));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 700;
+    color: #fff;
+    font-size: 17px;
+    letter-spacing: 1px;
+    box-shadow: 0 4px 20px rgba(232,119,43,0.3);
+  }
+  .brand h1 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 20px;
+    font-weight: 600;
+    margin: 0;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+  }
+  .brand h1 span { color: var(--aeob-orange); }
+  .brand p {
+    margin: 0;
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+  }
+  .header-actions {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  .badge-mode {
+    font-size: 11px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 6px 12px;
+    border: 1px solid var(--border-strong);
+    border-radius: 20px;
+    color: var(--text-dim);
+    font-weight: 600;
+  }
+
+  main.app {
+    display: grid;
+    grid-template-columns: minmax(380px, 440px) 1fr;
+    gap: 24px;
+    padding: 24px 32px 60px;
+    max-width: 1600px;
+    margin: 0 auto;
+  }
+
+  .panel {
+    background: linear-gradient(180deg, var(--panel) 0%, var(--panel-2) 100%);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 22px;
+    box-shadow: 0 10px 40px rgba(0,0,0,0.4);
+  }
+  .panel h2 {
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    color: var(--aeob-orange);
+    margin: 0 0 18px;
+    padding-bottom: 10px;
+    border-bottom: 1px solid var(--border);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .panel h2::before {
+    content: '';
+    width: 4px;
+    height: 14px;
+    background: var(--aeob-orange);
+    border-radius: 2px;
+  }
+
+  .form-section + .form-section { margin-top: 22px; }
+
+  .field {
+    margin-bottom: 14px;
+  }
+  .field label {
+    display: block;
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.2px;
+    color: var(--text-dim);
+    margin-bottom: 6px;
+    font-weight: 600;
+  }
+  .field input[type="text"],
+  .field input[type="number"],
+  .field select,
+  .field textarea {
+    width: 100%;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    padding: 10px 12px;
+    color: var(--text);
+    font-family: 'Rajdhani', sans-serif;
+    font-size: 14px;
+    font-weight: 500;
+    transition: border-color 0.15s, background 0.15s;
+    outline: none;
+  }
+  .field input[type="text"]:focus,
+  .field input[type="number"]:focus,
+  .field select:focus,
+  .field textarea:focus {
+    border-color: var(--aeob-orange);
+    background: rgba(0,0,0,0.5);
+  }
+  .field textarea { min-height: 80px; resize: vertical; }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+  }
+  .field-row-3 {
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+  }
+
+  input[type="color"] {
+    width: 100%;
+    height: 42px;
+    background: rgba(0,0,0,0.35);
+    border: 1px solid var(--border-strong);
+    border-radius: 8px;
+    cursor: pointer;
+    padding: 4px;
+  }
+
+  .file-upload {
+    position: relative;
+    border: 2px dashed var(--border-strong);
+    border-radius: 10px;
+    padding: 18px;
+    text-align: center;
+    cursor: pointer;
+    transition: all 0.2s;
+    background: rgba(0,0,0,0.2);
+  }
+  .file-upload:hover {
+    border-color: var(--aeob-orange);
+    background: rgba(232,119,43,0.06);
+  }
+  .file-upload input { position: absolute; inset: 0; opacity: 0; cursor: pointer; }
+  .file-upload-text {
+    font-size: 12px;
+    color: var(--text-dim);
+    letter-spacing: 0.5px;
+  }
+  .file-upload-text strong { color: var(--aeob-orange); }
+  .file-upload .thumb {
+    width: 80px;
+    height: 80px;
+    border-radius: 8px;
+    object-fit: cover;
+    margin: 0 auto 8px;
+    display: block;
+    border: 1px solid var(--border-strong);
+  }
+
+  .stat-row {
+    display: grid;
+    grid-template-columns: 90px 1fr;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+
+  .hint {
+    font-size: 10px;
+    color: var(--text-dim);
+    margin-top: 4px;
+    letter-spacing: 0.3px;
+    font-style: italic;
+  }
+
+  /* Preview panel */
+  .preview-panel { display: flex; flex-direction: column; gap: 18px; min-width: 0; }
+  .tabs {
+    display: flex;
+    gap: 6px;
+    background: rgba(0,0,0,0.35);
+    padding: 6px;
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    width: fit-content;
+    margin: 0 auto;
+  }
+  .tab {
+    background: transparent;
+    border: none;
+    color: var(--text-dim);
+    font-family: 'Oswald', sans-serif;
+    font-size: 12px;
+    letter-spacing: 1.5px;
+    text-transform: uppercase;
+    padding: 10px 22px;
+    border-radius: 8px;
+    cursor: pointer;
+    transition: all 0.2s;
+    font-weight: 600;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    background: linear-gradient(135deg, var(--aeob-orange), var(--aeob-red));
+    color: #fff;
+    box-shadow: 0 4px 16px rgba(232,119,43,0.35);
+  }
+
+  .preview-frame-wrap {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background:
+      radial-gradient(ellipse at center, rgba(232,119,43,0.05) 0%, transparent 70%),
+      repeating-linear-gradient(45deg, rgba(255,255,255,0.01) 0px, rgba(255,255,255,0.01) 1px, transparent 1px, transparent 12px),
+      var(--panel);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 40px;
+    min-height: 680px;
+    position: relative;
+  }
+  .preview-frame-wrap::before {
+    content: '';
+    position: absolute;
+    top: 12px;
+    left: 12px;
+    right: 12px;
+    bottom: 12px;
+    border: 1px dashed rgba(232,119,43,0.15);
+    border-radius: 10px;
+    pointer-events: none;
+  }
+  #preview-iframe {
+    width: 420px;
+    height: 620px;
+    border: none;
+    background: transparent;
+    display: block;
+  }
+
+  .action-bar {
+    display: flex;
+    gap: 12px;
+    justify-content: center;
+    flex-wrap: wrap;
+  }
+  .btn {
+    border: none;
+    font-family: 'Oswald', sans-serif;
+    font-size: 13px;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    padding: 14px 28px;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: transform 0.15s, box-shadow 0.15s;
+    font-weight: 600;
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .btn-primary {
+    background: linear-gradient(135deg, var(--aeob-orange), var(--aeob-red));
+    color: #fff;
+    box-shadow: 0 6px 24px rgba(232,119,43,0.35);
+  }
+  .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 10px 32px rgba(232,119,43,0.45); }
+  .btn-secondary {
+    background: rgba(26,31,94,0.4);
+    color: #a7b8e8;
+    border: 1px solid rgba(59,92,198,0.5);
+  }
+  .btn-secondary:hover { background: rgba(26,31,94,0.6); }
+  .btn-ghost {
+    background: transparent;
+    color: var(--text-dim);
+    border: 1px solid var(--border-strong);
+  }
+  .btn-ghost:hover { color: var(--text); border-color: var(--aeob-orange); }
+
+  /* Scrollbar */
+  ::-webkit-scrollbar { width: 10px; height: 10px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: rgba(255,255,255,0.1); border-radius: 5px; }
+  ::-webkit-scrollbar-thumb:hover { background: rgba(232,119,43,0.35); }
+
+  /* Toast */
+  .toast {
+    position: fixed;
+    bottom: 28px;
+    left: 50%;
+    transform: translateX(-50%) translateY(120%);
+    background: linear-gradient(135deg, var(--aeob-orange), var(--aeob-red));
+    color: #fff;
+    padding: 14px 24px;
+    border-radius: 10px;
+    font-family: 'Oswald', sans-serif;
+    font-weight: 600;
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    font-size: 13px;
+    box-shadow: 0 12px 40px rgba(232,119,43,0.45);
+    transition: transform 0.3s;
+    z-index: 100;
+  }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+
+  @media (max-width: 1100px) {
+    main.app { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<header class="app-header">
+  <div class="brand">
+    <div class="brand-mark">AEOB</div>
+    <div>
+      <h1>PBA <span>Card Creator</span></h1>
+      <p>An Eternity of Basketball — Collectible Card Studio</p>
+    </div>
+  </div>
+  <div class="header-actions">
+    <span class="badge-mode">Admin Mode</span>
+  </div>
+</header>
+
+<main class="app">
+
+  <!-- LEFT: FORM PANEL -->
+  <aside class="panel form-panel">
+
+    <div class="form-section">
+      <h2>Player Identity</h2>
+
+      <div class="field">
+        <label>Player Photo</label>
+        <div class="file-upload" id="photoDrop">
+          <img class="thumb" id="photoThumb" style="display:none" alt="">
+          <div class="file-upload-text">
+            <strong>Click to upload</strong> or drag &amp; drop<br>
+            <small>JPG, PNG — high res recommended</small>
+          </div>
+          <input type="file" id="photoInput" accept="image/png,image/jpeg">
+        </div>
+      </div>
+
+      <div class="field">
+        <label>Player Name</label>
+        <input type="text" id="playerName" placeholder="e.g. June Mar Fajardo">
+      </div>
+
+      <div class="field-row">
+        <div class="field">
+          <label>Jersey Number</label>
+          <input type="number" id="jerseyNumber" placeholder="15" min="0" max="99">
+        </div>
+        <div class="field">
+          <label>Position</label>
+          <select id="position">
+            <option value="PG">PG — Point Guard</option>
+            <option value="SG">SG — Shooting Guard</option>
+            <option value="SF">SF — Small Forward</option>
+            <option value="PF">PF — Power Forward</option>
+            <option value="C" selected>C — Center</option>
+            <option value="G">G — Guard</option>
+            <option value="F">F — Forward</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2>Team</h2>
+      <div class="field">
+        <label>Team Name</label>
+        <input type="text" id="teamName" placeholder="e.g. San Miguel Beermen">
+      </div>
+      <div class="field">
+        <label>Team Short Name</label>
+        <input type="text" id="teamShort" placeholder="SMB" maxlength="6">
+      </div>
+      <div class="field-row">
+        <div class="field">
+          <label>Primary Color</label>
+          <input type="color" id="primaryColor" value="#cc2030">
+        </div>
+        <div class="field">
+          <label>Secondary Color</label>
+          <input type="color" id="secondaryColor" value="#1a1f5e">
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2>Card Attributes</h2>
+      <div class="field-row">
+        <div class="field">
+          <label>Rarity</label>
+          <select id="rarity">
+            <option>Common</option>
+            <option>Rare</option>
+            <option selected>Epic</option>
+            <option>Legendary</option>
+          </select>
+        </div>
+        <div class="field">
+          <label>Card # / Total</label>
+          <div class="field-row" style="gap:6px;">
+            <input type="text" id="cardNumber" placeholder="1">
+            <input type="text" id="cardTotal" placeholder="100">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2>Stats</h2>
+      <div class="stat-row">
+        <select id="stat1Mult">
+          <option>1x</option><option>2x</option><option selected>3x</option>
+        </select>
+        <select id="stat1Name">
+          <option selected>Scoring</option><option>Defense</option><option>Rebounds</option>
+          <option>Assists</option><option>Blocks</option><option>Steals</option>
+          <option>3PT Shooting</option><option>Athleticism</option><option>Clutch</option>
+        </select>
+      </div>
+      <div class="stat-row">
+        <select id="stat2Mult">
+          <option>1x</option><option selected>2x</option><option>3x</option>
+        </select>
+        <select id="stat2Name">
+          <option>Scoring</option><option selected>Defense</option><option>Rebounds</option>
+          <option>Assists</option><option>Blocks</option><option>Steals</option>
+          <option>3PT Shooting</option><option>Athleticism</option><option>Clutch</option>
+        </select>
+      </div>
+      <div class="stat-row">
+        <select id="stat3Mult">
+          <option selected>1x</option><option>2x</option><option>3x</option>
+        </select>
+        <select id="stat3Name">
+          <option>Scoring</option><option>Defense</option><option selected>Rebounds</option>
+          <option>Assists</option><option>Blocks</option><option>Steals</option>
+          <option>3PT Shooting</option><option>Athleticism</option><option>Clutch</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2>Card Advantage</h2>
+      <div class="field">
+        <label>Advantage / Perk</label>
+        <input type="text" id="advantage" placeholder="e.g. 10% off one-time in the AEOB store">
+        <div class="hint">Shown on front strip &amp; back rewards panel. Keep it short.</div>
+      </div>
+      <div class="field">
+        <label>Advantage Type</label>
+        <select id="advantageType">
+          <option value="DISCOUNT">Store Discount</option>
+          <option value="MERCH">Merch Drop</option>
+          <option value="ACCESS">Exclusive Access</option>
+          <option value="ENTRY">Event Entry</option>
+          <option value="VOTE">Extra Vote</option>
+          <option value="BONUS">Bonus Reward</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2>Card Back</h2>
+      <div class="field">
+        <label>Writeup / Biography</label>
+        <textarea id="bio" placeholder="Player highlights, career story, memorable moments..."></textarea>
+        <div class="hint">Appears on the card back. Keep to a few sentences for best fit.</div>
+      </div>
+    </div>
+
+    <div class="form-section">
+      <h2>Physical Reward Data</h2>
+      <div class="field">
+        <label>Reward Description</label>
+        <textarea id="reward" placeholder="Unlocks the exclusive AEOB digital card"></textarea>
+        <div class="hint">Embedded in the physical card metadata for redemption.</div>
+      </div>
+    </div>
+
+  </aside>
+
+  <!-- RIGHT: PREVIEW PANEL -->
+  <section class="preview-panel">
+
+    <div class="tabs" role="tablist">
+      <button class="tab active" data-type="digital">Digital</button>
+      <button class="tab" data-type="physical">Physical</button>
+      <button class="tab" data-type="back">Card Back</button>
+    </div>
+
+    <div class="preview-frame-wrap">
+      <iframe id="preview-iframe" title="Card Preview"></iframe>
+    </div>
+
+    <div class="action-bar">
+      <button class="btn btn-ghost" id="btnDownloadOne">Download Current</button>
+      <button class="btn btn-primary" id="btnDownloadAll">Download All (ZIP)</button>
+      <button class="btn btn-secondary" id="btnReset">Reset</button>
+    </div>
+
+  </section>
+</main>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ============================================================
+   PBA CARD CREATOR — Card Generation Logic
+   An Eternity of Basketball
+   ============================================================ */
+
+const RARITY_COLORS = {
+  'Common':    { color: '#E0E0E0', gradient: 'linear-gradient(45deg, #FFFFFF, #CCCCCC, #FFFFFF)', shadow: 'rgba(255,255,255,0.3)', text: '#0a0a14' },
+  'Rare':      { color: '#4EA8DE', gradient: 'linear-gradient(45deg, #4EA8DE, #2E8BC4, #4EA8DE)', shadow: 'rgba(78,168,222,0.4)',   text: '#0a0a14' },
+  'Epic':      { color: '#E8772B', gradient: 'linear-gradient(45deg, #E8772B, #CC2030, #E8772B, #F4A62A)', shadow: 'rgba(232,119,43,0.45)', text: '#ffffff' },
+  'Legendary': { color: '#F4A62A', gradient: 'linear-gradient(45deg, #F4A62A, #E8772B, #F4A62A, #FFD37A)', shadow: 'rgba(244,166,42,0.55)', text: '#0a0a14' }
+};
+
+// AEOB placeholder logo (SVG, base64) — swap with real asset when ready
+const AEOB_LOGO_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#E8772B"/><stop offset="100%" stop-color="#CC2030"/></linearGradient></defs><rect x="8" y="8" width="104" height="104" rx="18" fill="url(#g)"/><text x="60" y="78" text-anchor="middle" font-family="Oswald, sans-serif" font-size="36" font-weight="700" fill="#fff">AEOB</text></svg>';
+const AEOB_LOGO_B64 = 'data:image/svg+xml;base64,' + btoa(AEOB_LOGO_SVG);
+
+// Basketball court/ball pattern for card back background
+const BBALL_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200"><circle cx="100" cy="100" r="90" fill="none" stroke="#ffffff" stroke-width="2.5"/><path d="M 10 100 Q 100 100 190 100" fill="none" stroke="#ffffff" stroke-width="2.5"/><path d="M 100 10 Q 100 100 100 190" fill="none" stroke="#ffffff" stroke-width="2.5"/><path d="M 32 32 Q 100 100 168 168" fill="none" stroke="#ffffff" stroke-width="2"/><path d="M 168 32 Q 100 100 32 168" fill="none" stroke="#ffffff" stroke-width="2"/></svg>';
+
+// Icon lookup for advantage types
+const ADVANTAGE_ICONS = {
+  'DISCOUNT': '%',
+  'MERCH':    '◈',
+  'ACCESS':   '◆',
+  'ENTRY':    '▲',
+  'VOTE':     '✓',
+  'BONUS':    '★'
+};
+
+// State
+const state = {
+  photo: '',
+  playerName: 'June Mar Fajardo',
+  jerseyNumber: 15,
+  position: 'C',
+  teamName: 'San Miguel Beermen',
+  teamShort: 'SMB',
+  primaryColor: '#cc2030',
+  secondaryColor: '#1a1f5e',
+  rarity: 'Epic',
+  cardNumber: '1',
+  cardTotal: '100',
+  stats: [
+    { mult: '3x', name: 'Scoring' },
+    { mult: '2x', name: 'Defense' },
+    { mult: '1x', name: 'Rebounds' }
+  ],
+  advantage: '10% off one-time in the AEOB store',
+  advantageType: 'DISCOUNT',
+  bio: 'The Kraken. A seven-time PBA MVP whose dominance in the paint has defined an era. Unmatched in rebounding and a relentless interior scorer.',
+  reward: 'Unlocks the exclusive June Mar Fajardo digital card'
+};
+
+let currentPreviewType = 'digital';
+
+/* ========== HELPERS ========== */
+function escapeHtml(str) {
+  return String(str || '').replace(/[&<>"']/g, ch =>
+    ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[ch]));
+}
+
+function slug(s) {
+  return String(s || '').trim().replace(/\s+/g, '-').replace(/[^a-zA-Z0-9-_]/g, '');
+}
+
+function generateQRDataURL(text, size = 200) {
+  const qr = qrcode(0, 'M');
+  qr.addData(text);
+  qr.make();
+  return qr.createDataURL(6, 2);
+}
+
+function buildRedeemURL(data) {
+  const firstLast = slug(data.playerName);
+  const num = slug(data.cardNumber || '1');
+  return 'https://aneternityofbasketball.netlify.app?redeem=Card-' + firstLast + '-' + num;
+}
+
+/* ========== ADVANTAGE STRIP (front) ========== */
+function advantageStripHTML(data) {
+  const text = data.advantage && String(data.advantage).trim();
+  if (!text) return '';
+  const icon = ADVANTAGE_ICONS[data.advantageType] || '★';
+  return `<div class="advantage-strip"><span class="adv-icon">${icon}</span><span class="adv-text">${escapeHtml(text)}</span></div>`;
+}
+
+/* ========== SHARED CARD CSS (front) ========== */
+function frontCardCSS(data, opts) {
+  const rarity = RARITY_COLORS[data.rarity] || RARITY_COLORS.Epic;
+  const primary = data.primaryColor;
+  const secondary = data.secondaryColor;
+  const isLegendary = data.rarity === 'Legendary';
+  const radius = opts.radius || '20px';
+  const outerRadius = opts.radius ? (parseInt(opts.radius) + 4) + 'px' : '24px';
+
+  return `
+    @page { size: 2.5in 3.5in; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      background: #0a0a14;
+      font-family: 'Rajdhani', -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-outer {
+      width: 408px;
+      height: 608px;
+      padding: 4px;
+      border-radius: ${outerRadius};
+      ${isLegendary
+        ? `background: linear-gradient(45deg, #F4A62A, #E8772B, #CC2030, #F4A62A); background-size: 300% 300%; animation: legendaryBorder 4s ease infinite;`
+        : `background: ${primary};`}
+      box-shadow:
+        0 0 24px ${rarity.shadow},
+        0 0 60px ${rarity.shadow},
+        0 20px 60px rgba(0,0,0,0.6);
+      position: relative;
+    }
+    .card {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: ${radius};
+      overflow: hidden;
+      background-color: #111;
+      background-image: ${data.photo ? `url('${data.photo}')` : 'linear-gradient(135deg, #1a1f5e, #0a0a14)'};
+      background-size: cover;
+      background-position: center top;
+    }
+    .holo {
+      position: absolute; inset: 0;
+      background: linear-gradient(135deg,
+        transparent 20%,
+        ${primary}22 40%,
+        ${secondary}33 50%,
+        ${primary}22 60%,
+        transparent 80%);
+      background-size: 200% 200%;
+      animation: holoShift 6s ease-in-out infinite;
+      mix-blend-mode: overlay;
+      pointer-events: none;
+      z-index: 2;
+    }
+    .top-fade {
+      position: absolute; top: 0; left: 0; right: 0;
+      height: 140px;
+      background: linear-gradient(to bottom, rgba(0,0,0,0.75) 0%, rgba(0,0,0,0.35) 50%, transparent 100%);
+      z-index: 1;
+    }
+    .bottom-fade {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      height: 68%;
+      background: linear-gradient(to top,
+        rgba(0,0,0,0.96) 0%,
+        rgba(0,0,0,0.88) 25%,
+        rgba(0,0,0,0.55) 55%,
+        transparent 100%);
+      z-index: 1;
+    }
+    .rarity-badge {
+      position: absolute;
+      top: 16px;
+      left: 16px;
+      padding: 6px 14px;
+      border-radius: 20px;
+      background: ${rarity.color};
+      color: ${rarity.text};
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 11px;
+      letter-spacing: 1.8px;
+      text-transform: uppercase;
+      z-index: 4;
+      box-shadow: 0 2px 12px ${rarity.shadow};
+    }
+    .jersey-num {
+      position: absolute;
+      top: 8px;
+      right: 18px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 78px;
+      font-weight: 700;
+      color: rgba(255,255,255,0.9);
+      text-shadow: 0 4px 24px rgba(0,0,0,0.85);
+      line-height: 1;
+      z-index: 3;
+    }
+    .card-number {
+      position: absolute;
+      top: 88px;
+      right: 20px;
+      font-family: 'Rajdhani', sans-serif;
+      font-size: 12px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.7);
+      letter-spacing: 1.5px;
+      text-shadow: 0 2px 6px rgba(0,0,0,0.9);
+      z-index: 3;
+    }
+    .footer {
+      position: absolute;
+      bottom: 0; left: 0; right: 0;
+      padding: 18px 22px 22px;
+      z-index: 3;
+    }
+    .player-name {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      color: #fff;
+      font-size: 28px;
+      line-height: 1.02;
+      text-shadow: 0 2px 14px rgba(0,0,0,0.9);
+      margin: 0 0 10px;
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+    }
+    .team-pos {
+      display: inline-block;
+      background: ${primary};
+      color: #fff;
+      padding: 4px 10px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      margin-bottom: 12px;
+      font-family: 'Oswald', sans-serif;
+      text-transform: uppercase;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.4);
+    }
+    .stats {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+    .stat {
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(4px);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 6px;
+      padding: 8px 4px 6px;
+      text-align: center;
+    }
+    .stat-val {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      color: #E8772B;
+      font-size: 22px;
+      line-height: 1;
+      text-shadow: 0 0 10px rgba(232,119,43,0.55);
+    }
+    .stat-label {
+      font-size: 9px;
+      color: rgba(255,255,255,0.75);
+      text-transform: uppercase;
+      letter-spacing: 1.2px;
+      margin-top: 3px;
+      font-weight: 600;
+      font-family: 'Rajdhani', sans-serif;
+    }
+
+    /* Advantage strip (front) */
+    .advantage-strip {
+      margin-top: 10px;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: linear-gradient(135deg, rgba(232,119,43,0.98), rgba(204,32,48,0.98));
+      color: #fff;
+      padding: 6px 12px 6px 10px;
+      border-radius: 20px;
+      font-family: 'Rajdhani', sans-serif;
+      box-shadow: 0 2px 14px rgba(232,119,43,0.45), inset 0 1px 0 rgba(255,255,255,0.3);
+      border: 1px solid rgba(255,255,255,0.25);
+      max-width: 100%;
+    }
+    .advantage-strip .adv-icon {
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 15px;
+      line-height: 1;
+      flex-shrink: 0;
+    }
+    .advantage-strip .adv-text {
+      font-size: 11.5px;
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: 0.3px;
+      text-shadow: 0 1px 3px rgba(0,0,0,0.3);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    @keyframes holoShift {
+      0%, 100% { background-position: 0% 0%; }
+      50% { background-position: 100% 100%; }
+    }
+    @keyframes legendaryBorder {
+      0%, 100% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+    }
+  `;
+}
+
+/* ========== DIGITAL CARD ========== */
+function buildDigitalCard(data) {
+  const css = frontCardCSS(data, { radius: '20px' });
+  const statCells = data.stats.map(s =>
+    `<div class="stat"><div class="stat-val">${escapeHtml(s.mult)}</div><div class="stat-label">${escapeHtml(s.name)}</div></div>`
+  ).join('');
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${escapeHtml(data.playerName)} — Digital Card</title>
+<meta name="description" content="AEOB digital trading card for ${escapeHtml(data.playerName)}">
+<meta name="aeob-advantage" content="${escapeHtml(data.advantage)}">
+<meta name="aeob-advantage-type" content="${escapeHtml(data.advantageType)}">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>${css}</style>
+</head>
+<body>
+  <div class="card-outer">
+    <div class="card">
+      <div class="top-fade"></div>
+      <div class="bottom-fade"></div>
+      <div class="holo"></div>
+      <div class="rarity-badge">${escapeHtml(data.rarity)}</div>
+      <div class="jersey-num">${escapeHtml(data.jerseyNumber)}</div>
+      <div class="card-number">${escapeHtml(data.cardNumber)} / ${escapeHtml(data.cardTotal)}</div>
+      <div class="footer">
+        <h1 class="player-name">${escapeHtml(data.playerName)}</h1>
+        <div class="team-pos">${escapeHtml(data.teamShort)} • ${escapeHtml(data.position)}</div>
+        <div class="stats">${statCells}</div>
+        ${advantageStripHTML(data)}
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+/* ========== PHYSICAL CARD (with QR + signature) ========== */
+function buildPhysicalCard(data) {
+  const baseCss = frontCardCSS(data, { radius: '0px' });
+  const redeemUrl = buildRedeemURL(data);
+  const qrDataUrl = generateQRDataURL(redeemUrl);
+  const statCells = data.stats.map(s =>
+    `<div class="stat"><div class="stat-val">${escapeHtml(s.mult)}</div><div class="stat-label">${escapeHtml(s.name)}</div></div>`
+  ).join('');
+
+  const physicalExtraCss = `
+    @media print {
+      @page { size: 2.5in 3.5in; margin: 0; }
+      html, body { background: #fff; }
+      .card-outer { box-shadow: none !important; animation: none !important; }
+    }
+    .footer { padding-bottom: 18px; }
+    .stats { grid-template-columns: 1fr 1fr 1fr; }
+    .signature-area {
+      margin-top: 10px;
+      background: rgba(255,255,255,0.94);
+      border-radius: 4px;
+      padding: 10px 12px 6px;
+      height: 54px;
+      position: relative;
+      box-shadow: inset 0 0 0 1px rgba(0,0,0,0.08);
+    }
+    .signature-line {
+      position: absolute;
+      left: 12px;
+      right: 12px;
+      bottom: 18px;
+      border-bottom: 1px solid rgba(0,0,0,0.4);
+    }
+    .signature-label {
+      position: absolute;
+      bottom: 4px;
+      left: 12px;
+      font-family: 'Oswald', sans-serif;
+      font-size: 8px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+      color: rgba(0,0,0,0.55);
+      font-weight: 600;
+    }
+    .qr-wrap {
+      position: absolute;
+      right: 18px;
+      bottom: 88px;
+      width: 58px;
+      height: 58px;
+      background: #fff;
+      padding: 3px;
+      border-radius: 4px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.5);
+      z-index: 4;
+    }
+    .qr-wrap img { width: 100%; height: 100%; display: block; }
+    .player-name { margin-bottom: 6px; }
+    .advantage-strip { margin-top: 8px; }
+  `;
+
+  const meta = `
+<!--
+  PBA_CARD_METADATA
+  player: ${escapeHtml(data.playerName)}
+  team: ${escapeHtml(data.teamName)}
+  position: ${escapeHtml(data.position)}
+  card_number: ${escapeHtml(data.cardNumber)}/${escapeHtml(data.cardTotal)}
+  rarity: ${escapeHtml(data.rarity)}
+  advantage: ${escapeHtml(data.advantage)}
+  advantage_type: ${escapeHtml(data.advantageType)}
+  reward_description: ${escapeHtml(data.reward)}
+  redeem_url: ${escapeHtml(redeemUrl)}
+-->`;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${escapeHtml(data.playerName)} — Physical Card</title>
+<meta name="aeob-card-type" content="physical">
+<meta name="aeob-player" content="${escapeHtml(data.playerName)}">
+<meta name="aeob-team" content="${escapeHtml(data.teamName)}">
+<meta name="aeob-rarity" content="${escapeHtml(data.rarity)}">
+<meta name="aeob-advantage" content="${escapeHtml(data.advantage)}">
+<meta name="aeob-advantage-type" content="${escapeHtml(data.advantageType)}">
+<meta name="aeob-reward" content="${escapeHtml(data.reward)}">
+<meta name="aeob-redeem-url" content="${escapeHtml(redeemUrl)}">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@400;600;700&family=Rajdhani:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>${baseCss}${physicalExtraCss}</style>
+</head>
+${meta}
+<body data-player="${escapeHtml(data.playerName)}" data-card-number="${escapeHtml(data.cardNumber)}" data-advantage="${escapeHtml(data.advantage)}" data-advantage-type="${escapeHtml(data.advantageType)}" data-reward="${escapeHtml(data.reward)}">
+  <div class="card-outer">
+    <div class="card">
+      <div class="top-fade"></div>
+      <div class="bottom-fade"></div>
+      <div class="holo"></div>
+      <div class="rarity-badge">${escapeHtml(data.rarity)}</div>
+      <div class="jersey-num">${escapeHtml(data.jerseyNumber)}</div>
+      <div class="card-number">${escapeHtml(data.cardNumber)} / ${escapeHtml(data.cardTotal)}</div>
+
+      <div class="qr-wrap"><img src="${qrDataUrl}" alt="Redeem QR"></div>
+
+      <div class="footer">
+        <h1 class="player-name">${escapeHtml(data.playerName)}</h1>
+        <div class="team-pos">${escapeHtml(data.teamShort)} • ${escapeHtml(data.position)}</div>
+        <div class="stats">${statCells}</div>
+        ${advantageStripHTML(data)}
+        <div class="signature-area">
+          <div class="signature-line"></div>
+          <div class="signature-label">Player Autograph</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+/* ========== CARD BACK ========== */
+function buildBackCard(data) {
+  const rarity = RARITY_COLORS[data.rarity] || RARITY_COLORS.Epic;
+  const primary = data.primaryColor;
+  const bballB64 = 'data:image/svg+xml;base64,' + btoa(BBALL_SVG);
+  const hasAdvantage = data.advantage && String(data.advantage).trim().length > 0;
+  const advIcon = ADVANTAGE_ICONS[data.advantageType] || '★';
+  const advTypeLabel = (data.advantageType || 'BONUS').replace('_', ' ');
+
+  const css = `
+    @page { size: 2.5in 3.5in; margin: 0; }
+    * { box-sizing: border-box; }
+    html, body {
+      margin: 0; padding: 0;
+      min-height: 100vh;
+      background: #0a0a14;
+      font-family: 'Barlow', -apple-system, sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .card-outer {
+      width: 408px;
+      height: 608px;
+      padding: 4px;
+      border-radius: 24px;
+      background: ${primary};
+      box-shadow:
+        0 0 24px ${rarity.shadow},
+        0 0 60px ${rarity.shadow},
+        0 20px 60px rgba(0,0,0,0.6);
+    }
+    .card-back {
+      position: relative;
+      width: 100%;
+      height: 100%;
+      border-radius: 20px;
+      overflow: hidden;
+      background: linear-gradient(160deg, #0a0a14 0%, #1a1f3e 50%, #0a0a14 100%);
+      padding: 26px 24px 22px;
+      display: flex;
+      flex-direction: column;
+      color: #fff;
+    }
+    .bg-bball {
+      position: absolute;
+      inset: 0;
+      background-image: url('${bballB64}');
+      background-repeat: repeat;
+      background-size: 180px 180px;
+      background-position: center;
+      opacity: 0.05;
+      pointer-events: none;
+    }
+    .corner-bball {
+      position: absolute;
+      width: 28px;
+      height: 28px;
+      opacity: 0.18;
+      background-image: url('${bballB64}');
+      background-size: contain;
+      background-repeat: no-repeat;
+    }
+    .corner-bball.tr { top: 14px; right: 14px; }
+    .corner-bball.bl { bottom: 14px; left: 14px; }
+
+    .top-logo {
+      position: relative;
+      text-align: center;
+      margin-bottom: 12px;
+      z-index: 2;
+    }
+    .top-logo img {
+      width: 52px;
+      height: 52px;
+      filter: drop-shadow(0 4px 12px rgba(232,119,43,0.4));
+    }
+    .divider {
+      height: 1px;
+      background: linear-gradient(to right, transparent, ${primary}, transparent);
+      margin: 4px 0 14px;
+      position: relative;
+      z-index: 2;
+    }
+    .name-block {
+      text-align: center;
+      margin-bottom: 12px;
+      position: relative;
+      z-index: 2;
+    }
+    .player-name-back {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-weight: 700;
+      font-size: 26px;
+      color: #fff;
+      margin: 0;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      line-height: 1;
+    }
+    .team-name-back {
+      font-family: 'Barlow', sans-serif;
+      font-weight: 500;
+      font-size: 12px;
+      color: ${primary};
+      margin-top: 6px;
+      letter-spacing: 1.5px;
+      text-transform: uppercase;
+    }
+    .bio-panel {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.06);
+      backdrop-filter: blur(6px);
+      border-radius: 10px;
+      padding: 14px 16px;
+      flex: 1;
+      position: relative;
+      z-index: 2;
+      margin-bottom: 10px;
+      min-height: 0;
+      overflow: hidden;
+    }
+    .bio-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: ${primary};
+      text-transform: uppercase;
+      font-weight: 600;
+      margin-bottom: 6px;
+    }
+    .bio-text {
+      font-family: 'Barlow', sans-serif;
+      font-size: 11.5px;
+      line-height: 1.5;
+      color: rgba(255,255,255,0.82);
+      font-weight: 400;
+    }
+
+    /* Advantage panel on back (like Yeng rewards panel) */
+    .advantage-panel {
+      background: linear-gradient(135deg, rgba(232,119,43,0.08), rgba(204,32,48,0.06));
+      border: 1px solid rgba(232,119,43,0.28);
+      border-radius: 10px;
+      padding: 10px 14px 12px;
+      margin-bottom: 10px;
+      position: relative;
+      z-index: 2;
+    }
+    .advantage-panel .adv-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: #E8772B;
+      text-transform: uppercase;
+      font-weight: 700;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .advantage-panel .adv-label .type-tag {
+      font-size: 8.5px;
+      letter-spacing: 1.5px;
+      padding: 2px 7px;
+      border-radius: 10px;
+      background: rgba(232,119,43,0.2);
+      color: #F4A62A;
+      border: 1px solid rgba(232,119,43,0.35);
+      font-weight: 600;
+    }
+    .advantage-panel .adv-body {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .advantage-panel .adv-big-icon {
+      width: 32px;
+      height: 32px;
+      flex-shrink: 0;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E8772B, #CC2030);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: 'Oswald', sans-serif;
+      font-weight: 700;
+      font-size: 16px;
+      color: #fff;
+      box-shadow: 0 2px 10px rgba(232,119,43,0.45);
+    }
+    .advantage-panel .adv-copy {
+      font-family: 'Barlow', sans-serif;
+      font-size: 11.5px;
+      line-height: 1.35;
+      color: rgba(255,255,255,0.9);
+      font-weight: 500;
+      flex: 1;
+      min-width: 0;
+    }
+
+    .bottom-row {
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+      position: relative;
+      z-index: 2;
+    }
+    .rarity-block { display: flex; flex-direction: column; gap: 4px; }
+    .rarity-label {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 10px;
+      letter-spacing: 2px;
+      color: ${rarity.color};
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+    .card-num-back {
+      font-family: 'Barlow Condensed', sans-serif;
+      font-size: 22px;
+      font-weight: 700;
+      line-height: 1;
+    }
+    .card-num-back .num { color: ${rarity.color}; }
+    .card-num-back .sep { color: rgba(255,255,255,0.4); margin: 0 2px; }
+    .card-num-back .total { color: rgba(255,255,255,0.5); font-size: 14px; }
+    .watermark { opacity: 0.25; }
+    .watermark img { width: 32px; height: 32px; }
+    @media print {
+      @page { size: 2.5in 3.5in; margin: 0; }
+      html, body { background: #fff; }
+      .card-outer { box-shadow: none !important; }
+    }
+  `;
+
+  return `<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>${escapeHtml(data.playerName)} — Card Back</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@300;400;500;600&family=Barlow+Condensed:wght@400;600;700;800&family=Oswald:wght@600;700&display=swap" rel="stylesheet">
+<style>${css}</style>
+</head>
+<body>
+  <div class="card-outer">
+    <div class="card-back">
+      <div class="bg-bball"></div>
+      <div class="corner-bball tr"></div>
+      <div class="corner-bball bl"></div>
+
+      <div class="top-logo"><img src="${AEOB_LOGO_B64}" alt="AEOB"></div>
+      <div class="divider"></div>
+
+      <div class="name-block">
+        <h1 class="player-name-back">${escapeHtml(data.playerName)}</h1>
+        <div class="team-name-back">${escapeHtml(data.teamName)}</div>
+      </div>
+
+      <div class="bio-panel">
+        <div class="bio-label">Player Writeup</div>
+        <div class="bio-text">${escapeHtml(data.bio)}</div>
+      </div>
+
+      ${hasAdvantage ? `
+      <div class="advantage-panel">
+        <div class="adv-label">
+          <span>Card Advantage</span>
+          <span class="type-tag">${escapeHtml(advTypeLabel)}</span>
+        </div>
+        <div class="adv-body">
+          <div class="adv-big-icon">${advIcon}</div>
+          <div class="adv-copy">${escapeHtml(data.advantage)}</div>
+        </div>
+      </div>
+      ` : ''}
+
+      <div class="bottom-row">
+        <div class="rarity-block">
+          <div class="rarity-label">${escapeHtml(data.rarity)}</div>
+          <div class="card-num-back">
+            <span class="num">${escapeHtml(data.cardNumber)}</span><span class="sep">/</span><span class="total">${escapeHtml(data.cardTotal)}</span>
+          </div>
+        </div>
+        <div class="watermark"><img src="${AEOB_LOGO_B64}" alt=""></div>
+      </div>
+    </div>
+  </div>
+</body>
+</html>`;
+}
+
+/* ========== BUILD PREVIEW ========== */
+function buildHtmlFor(type) {
+  if (type === 'digital')  return buildDigitalCard(state);
+  if (type === 'physical') return buildPhysicalCard(state);
+  return buildBackCard(state);
+}
+
+function updatePreview() {
+  const iframe = document.getElementById('preview-iframe');
+  iframe.srcdoc = buildHtmlFor(currentPreviewType);
+}
+
+/* ========== FORM BINDING ========== */
+function readForm() {
+  state.playerName      = document.getElementById('playerName').value || state.playerName;
+  state.jerseyNumber    = document.getElementById('jerseyNumber').value || state.jerseyNumber;
+  state.position        = document.getElementById('position').value;
+  state.teamName        = document.getElementById('teamName').value || state.teamName;
+  state.teamShort       = document.getElementById('teamShort').value || state.teamShort;
+  state.primaryColor    = document.getElementById('primaryColor').value;
+  state.secondaryColor  = document.getElementById('secondaryColor').value;
+  state.rarity          = document.getElementById('rarity').value;
+  state.cardNumber      = document.getElementById('cardNumber').value || state.cardNumber;
+  state.cardTotal       = document.getElementById('cardTotal').value || state.cardTotal;
+  state.stats = [
+    { mult: document.getElementById('stat1Mult').value, name: document.getElementById('stat1Name').value },
+    { mult: document.getElementById('stat2Mult').value, name: document.getElementById('stat2Name').value },
+    { mult: document.getElementById('stat3Mult').value, name: document.getElementById('stat3Name').value }
+  ];
+  state.advantage       = document.getElementById('advantage').value;
+  state.advantageType   = document.getElementById('advantageType').value;
+  state.bio             = document.getElementById('bio').value || state.bio;
+  state.reward          = document.getElementById('reward').value || state.reward;
+}
+
+function writeFormFromState() {
+  document.getElementById('playerName').value      = state.playerName;
+  document.getElementById('jerseyNumber').value    = state.jerseyNumber;
+  document.getElementById('position').value        = state.position;
+  document.getElementById('teamName').value        = state.teamName;
+  document.getElementById('teamShort').value       = state.teamShort;
+  document.getElementById('primaryColor').value    = state.primaryColor;
+  document.getElementById('secondaryColor').value  = state.secondaryColor;
+  document.getElementById('rarity').value          = state.rarity;
+  document.getElementById('cardNumber').value      = state.cardNumber;
+  document.getElementById('cardTotal').value       = state.cardTotal;
+  document.getElementById('stat1Mult').value = state.stats[0].mult;
+  document.getElementById('stat1Name').value = state.stats[0].name;
+  document.getElementById('stat2Mult').value = state.stats[1].mult;
+  document.getElementById('stat2Name').value = state.stats[1].name;
+  document.getElementById('stat3Mult').value = state.stats[2].mult;
+  document.getElementById('stat3Name').value = state.stats[2].name;
+  document.getElementById('advantage').value       = state.advantage;
+  document.getElementById('advantageType').value   = state.advantageType;
+  document.getElementById('bio').value             = state.bio;
+  document.getElementById('reward').value          = state.reward;
+}
+
+function onFormChange() {
+  readForm();
+  updatePreview();
+}
+
+/* ========== PHOTO UPLOAD ========== */
+function handlePhotoFile(file) {
+  if (!file || !file.type.startsWith('image/')) return;
+  const reader = new FileReader();
+  reader.onload = (e) => {
+    state.photo = e.target.result;
+    const thumb = document.getElementById('photoThumb');
+    thumb.src = state.photo;
+    thumb.style.display = 'block';
+    updatePreview();
+  };
+  reader.readAsDataURL(file);
+}
+
+/* ========== DOWNLOAD ========== */
+function downloadFile(filename, content) {
+  const blob = new Blob([content], { type: 'text/html;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = filename;
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 100);
+}
+
+function fileNameBase() {
+  return slug(state.playerName).toLowerCase() || 'card';
+}
+
+function downloadCurrent() {
+  const type = currentPreviewType;
+  const html = buildHtmlFor(type);
+  const base = fileNameBase();
+  const suffix = type === 'digital' ? '_digital' : type === 'physical' ? '_physical' : '_back';
+  downloadFile(base + suffix + '.html', html);
+  showToast('Downloaded ' + type + ' card');
+}
+
+async function downloadAllZip() {
+  if (typeof JSZip === 'undefined') {
+    showToast('JSZip not loaded', true);
+    return;
+  }
+  const zip = new JSZip();
+  const base = fileNameBase();
+  zip.file(base + '_digital.html', buildDigitalCard(state));
+  zip.file(base + '_physical.html', buildPhysicalCard(state));
+  zip.file(base + '_back.html', buildBackCard(state));
+
+  const meta = {
+    player_name: state.playerName,
+    jersey_number: state.jerseyNumber,
+    position: state.position,
+    team_name: state.teamName,
+    team_short: state.teamShort,
+    rarity: state.rarity,
+    card_number: state.cardNumber,
+    card_total: state.cardTotal,
+    primary_color: state.primaryColor,
+    secondary_color: state.secondaryColor,
+    stats: state.stats,
+    advantage: state.advantage,
+    advantage_type: state.advantageType,
+    bio: state.bio,
+    reward_description: state.reward,
+    redeem_url: buildRedeemURL(state)
+  };
+  zip.file(base + '_metadata.json', JSON.stringify(meta, null, 2));
+
+  const blob = await zip.generateAsync({ type: 'blob' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = base + '_pbacard.zip';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  setTimeout(() => URL.revokeObjectURL(url), 100);
+  showToast('ZIP downloaded: ' + base);
+}
+
+/* ========== TOAST ========== */
+let toastTimer;
+function showToast(msg, isError) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.style.background = isError
+    ? 'linear-gradient(135deg, #CC2030, #991825)'
+    : 'linear-gradient(135deg, #E8772B, #CC2030)';
+  t.classList.add('show');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+}
+
+/* ========== INIT ========== */
+function init() {
+  writeFormFromState();
+
+  const ids = ['playerName','jerseyNumber','position','teamName','teamShort',
+               'primaryColor','secondaryColor','rarity','cardNumber','cardTotal',
+               'stat1Mult','stat1Name','stat2Mult','stat2Name','stat3Mult','stat3Name',
+               'advantage','advantageType','bio','reward'];
+  ids.forEach(id => {
+    const el = document.getElementById(id);
+    el.addEventListener('input', onFormChange);
+    el.addEventListener('change', onFormChange);
+  });
+
+  // photo upload
+  const photoInput = document.getElementById('photoInput');
+  photoInput.addEventListener('change', e => {
+    if (e.target.files && e.target.files[0]) handlePhotoFile(e.target.files[0]);
+  });
+  const dropZone = document.getElementById('photoDrop');
+  ['dragover','dragenter'].forEach(ev => dropZone.addEventListener(ev, e => {
+    e.preventDefault(); dropZone.style.borderColor = '#E8772B';
+  }));
+  ['dragleave','drop'].forEach(ev => dropZone.addEventListener(ev, e => {
+    e.preventDefault(); dropZone.style.borderColor = '';
+  }));
+  dropZone.addEventListener('drop', e => {
+    e.preventDefault();
+    if (e.dataTransfer.files && e.dataTransfer.files[0]) handlePhotoFile(e.dataTransfer.files[0]);
+  });
+
+  // tabs
+  document.querySelectorAll('.tab').forEach(btn => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      currentPreviewType = btn.dataset.type;
+      updatePreview();
+    });
+  });
+
+  // buttons
+  document.getElementById('btnDownloadOne').addEventListener('click', downloadCurrent);
+  document.getElementById('btnDownloadAll').addEventListener('click', downloadAllZip);
+  document.getElementById('btnReset').addEventListener('click', () => {
+    if (confirm('Reset all fields to defaults?')) location.reload();
+  });
+
+  updatePreview();
+}
+
+document.addEventListener('DOMContentLoaded', init);
+</script>
+</body>
+</html>
